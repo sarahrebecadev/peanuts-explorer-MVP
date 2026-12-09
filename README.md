@@ -2,7 +2,7 @@
 
 Enciclopédia digital, simples e responsiva, para explorar personagens, histórias e curiosidades do universo Peanuts.
 
-> Projeto em fase inicial. Imagens e informações históricas só serão publicadas após verificação das fontes e das permissões de uso.
+> Projeto em desenvolvimento. Imagens e informações históricas só serão publicadas após verificação das fontes e das permissões de uso.
 
 ## Objetivo do MVP
 
@@ -28,6 +28,7 @@ Não fazem parte do MVP: autenticação, cadastro público de conteúdo ou paine
 ```text
 frontend/   Aplicação React
 backend/    API Java/Spring Boot
+database/   Scripts auxiliares do banco
 docs/       Documentação técnica
 compose.yaml  MySQL para desenvolvimento local
 ```
@@ -38,25 +39,30 @@ Git, Node.js LTS, npm, Java 21, Maven e Docker Desktop (opcional, para o MySQL l
 
 ## Executar localmente
 
-### Banco de dados
+### 1. Banco de dados
 
-Na raiz:
+Na raiz do repositório, copie `.env.example` para `.env`. Os valores desse arquivo são apenas para desenvolvimento local; se alterar a senha do MySQL, use a mesma senha na configuração do backend.
+
+Inicie o banco:
 
 ```bash
 docker compose up -d mysql
 ```
 
-O Compose usa credenciais padrão apenas para desenvolvimento local. Personalize-as com variáveis de ambiente quando necessário. Nunca use credenciais reais no Git.
+O Compose mantém os dados em um volume chamado `peanuts_mysql_data`.
 
-### Backend
+### 2. Backend
 
-Configure as variáveis descritas em `backend/.env.example` no ambiente de execução:
+Configure as variáveis descritas em `backend/.env.example` no ambiente de execução. O Spring Boot não carrega automaticamente arquivos `.env`; no Windows PowerShell, por exemplo, defina as variáveis na sessão antes de iniciar a API:
 
-- `SPRING_DATASOURCE_URL`
-- `SPRING_DATASOURCE_USERNAME`
-- `SPRING_DATASOURCE_PASSWORD`
-- `SERVER_PORT`
-- `APP_CORS_ALLOWED_ORIGINS`
+```powershell
+$env:SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/peanuts_explorer"
+$env:SPRING_DATASOURCE_USERNAME="peanuts_app"
+$env:SPRING_DATASOURCE_PASSWORD="peanuts_local_password"
+$env:APP_CORS_ALLOWED_ORIGINS="http://localhost:5173"
+```
+
+Se estiver usando um banco local já configurado com outro usuário ou senha, mantenha os valores que já funcionam no seu computador. Não publique esses valores no Git.
 
 Depois:
 
@@ -67,9 +73,23 @@ mvn spring-boot:run
 
 Por padrão, a API será iniciada em `http://localhost:8080`.
 
-### Frontend
+Rotas principais:
 
-Crie `frontend/.env` a partir de `frontend/.env.example` e ajuste a URL da API.
+- `GET /api/v1/characters` — lista personagens com paginação.
+- `GET /api/v1/characters/search?name=snoopy` — pesquisa pelo nome.
+- `GET /api/v1/characters/{slug}` — consulta detalhes de um personagem.
+
+Documentação OpenAPI: `http://localhost:8080/swagger-ui.html`.
+
+### 3. Frontend
+
+Crie `frontend/.env` a partir de `frontend/.env.example`. A variável `VITE_API_BASE_URL` deve apontar para a API, normalmente:
+
+```env
+VITE_API_BASE_URL=http://localhost:8080/api/v1
+```
+
+Depois:
 
 ```bash
 cd frontend
@@ -77,30 +97,27 @@ npm install
 npm run dev
 ```
 
-## Fluxo de pesquisa
+Abra `http://localhost:5173`.
 
-1. A pessoa pesquisa um personagem na interface.
-2. O frontend envia uma requisição HTTP para a API.
-3. O controller encaminha a solicitação ao service.
-4. O service consulta os repositories.
-5. O Spring Data JPA acessa o MySQL.
-6. A API retorna JSON e o frontend apresenta os resultados.
+Para gerar a versão de produção:
 
-## Etapas de desenvolvimento
+```bash
+npm run build
+npm run preview
+```
 
-1. Planejamento e arquitetura.
-2. Estrutura inicial do repositório.
-3. Modelagem e migrações do banco.
-4. Implementação e testes da API.
-5. Construção das páginas do frontend.
-6. Integração e testes.
-7. Documentação final e publicação.
+## Funcionalidades implementadas
 
-Cada etapa será validada antes de avançar.
+- Página inicial com personagens em destaque carregados pela API.
+- Listagem de personagens.
+- Pesquisa por nome.
+- Página de detalhes por slug.
+- Estados de carregamento, erro e resultado vazio.
+- Configuração de CORS para permitir a comunicação entre frontend e API.
 
 ## Imagens e direitos de uso
 
-Não utilizar imagens geradas por IA como se fossem oficiais. Antes de publicar uma imagem, verificar autorização/licença, registrar a origem e os créditos. O MySQL armazena URL e metadados, não os arquivos binários.
+Não utilizar imagens geradas por IA como se fossem oficiais. Antes de publicar uma imagem, verificar autorização/licença, registrar a origem e os créditos. O MySQL armazena URL e metadados, não os arquivos binários. Quando não houver imagem cadastrada, a interface apresenta um espaço reservado.
 
 ## Segurança
 
@@ -113,9 +130,10 @@ Não utilizar imagens geradas por IA como se fossem oficiais. Antes de publicar 
 
 ## Testes
 
-- Frontend: a configuração de testes será adicionada junto da primeira suíte.
-- Backend: `mvn test`.
+Backend: `cd backend && mvn test`.
+
+Frontend: `cd frontend && npm run build` para verificar os tipos TypeScript e gerar a versão de produção.
 
 ## Status
 
-Estrutura inicial em construção. Funcionalidades, dados reais, imagens autorizadas e testes serão implementados e validados nas próximas etapas.
+A integração básica entre frontend, API e MySQL está implementada no repositório. A validação final deve ser executada no ambiente local e na hospedagem, usando as credenciais e URLs configuradas em cada ambiente.
