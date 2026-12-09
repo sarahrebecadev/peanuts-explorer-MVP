@@ -3,6 +3,7 @@ package br.com.peanutsexplorer.character.service;
 import br.com.peanutsexplorer.character.dto.CharacterDetailResponse;
 import br.com.peanutsexplorer.character.dto.CharacterSummaryResponse;
 import br.com.peanutsexplorer.character.entity.CharacterEntity;
+import br.com.peanutsexplorer.character.entity.AppearanceEntity;
 import br.com.peanutsexplorer.character.repository.CharacterRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
