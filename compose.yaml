@@ -6,7 +6,7 @@ services:
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-peanuts_explorer}
       MYSQL_USER: ${MYSQL_USER:-peanuts_app}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local_dev_password}
+      MYSQL_PASSWORD:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_password}
     ports:
       - "${MYSQL_PORT:-3306}:3306"
