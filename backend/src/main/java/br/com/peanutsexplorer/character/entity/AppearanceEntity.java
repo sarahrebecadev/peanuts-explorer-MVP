@@ -14,6 +14,7 @@ public class AppearanceEntity {
     private LocalDate appearanceDate;
     @Column(columnDefinition = "TEXT")
     private String description;
+    @Column(name = "is_first_appearance", nullable = false)
     private boolean firstAppearance;
 
     protected AppearanceEntity() {}
