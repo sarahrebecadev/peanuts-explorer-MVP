@@ -15,6 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/characters")
 @Validated
+@CrossOrigin(origins = "${app.cors.allowed-origins:http://localhost:5173}")
 public class CharacterController {
     private final CharacterService service;
 
