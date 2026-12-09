@@ -46,7 +46,7 @@ public class CharacterService {
 
     private CharacterDetailResponse toDetail(CharacterEntity c) {
         LocalDate firstDate = c.getAppearances().stream()
-            .filter(a -> a.isFirstAppearance() || a.getAppearanceDate() != null)
+            .filter(AppearanceEntity::isFirstAppearance)
             .map(a -> a.getAppearanceDate())
             .filter(date -> date != null)
             .min(LocalDate::compareTo).orElse(null);
