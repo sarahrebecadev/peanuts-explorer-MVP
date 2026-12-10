@@ -35,7 +35,7 @@ compose.yaml  MySQL para desenvolvimento local
 
 ## Requisitos
 
-Git, Node.js LTS, npm, Java 21, Maven e Docker Desktop (opcional, para o MySQL local).
+Git, Node.js LTS, npm, Java 21 e Docker Desktop (opcional, para o MySQL local). O Maven é obtido automaticamente pelo Maven Wrapper.
 
 ## Executar localmente
 
