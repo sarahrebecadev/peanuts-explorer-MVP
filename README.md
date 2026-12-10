@@ -134,7 +134,7 @@ Backend (Windows PowerShell):
 
 ```powershell
 cd backend
-.\\mvnw.cmd test
+.\mvnw.cmd test
 ```
 
 Frontend: `cd frontend && npm run build` para verificar os tipos TypeScript e gerar a versão de produção.
