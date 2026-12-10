@@ -32,7 +32,24 @@ export interface CharacterDetail extends Character {
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1"
-).replace(/\/+$/, "");
+).replace(/\\/+$/, "");
+const API_ORIGIN = new URL(API_BASE_URL).origin;
+
+function resolveImageUrl(imageUrl: string | null): string | null {
+  if (!imageUrl) return null;
+
+  // URLs absolutas continuam sendo usadas sem alterações.
+  if (/^(https?:)?\\/\\//i.test(imageUrl) || /^(data|blob):/i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  // Caminhos locais devem ser servidos pelo Spring Boot, não pelo Vite.
+  return `${API_ORIGIN}/${imageUrl.replace(/^\\/+/, "")}`;
+}
+
+function withResolvedImage<T extends { imageUrl: string | null }>(item: T): T {
+  return { ...item, imageUrl: resolveImageUrl(item.imageUrl) };
+}
 
 async function request<T>(path: string): Promise<T> {
   let response: Response;
@@ -55,15 +72,18 @@ async function request<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getCharacters(page = 0, size = 12): Promise<CharacterPage> {
-  return request<CharacterPage>(`/characters?page=${page}&size=${size}`);
+export async function getCharacters(page = 0, size = 12): Promise<CharacterPage> {
+  const result = await request<CharacterPage>(`/characters?page=${page}&size=${size}`);
+  return { ...result, content: result.content.map(withResolvedImage) };
 }
 
-export function searchCharacters(name: string): Promise<Character[]> {
+export async function searchCharacters(name: string): Promise<Character[]> {
   const query = new URLSearchParams({ name });
-  return request<Character[]>(`/characters/search?${query.toString()}`);
+  const result = await request<Character[]>(`/characters/search?${query.toString()}`);
+  return result.map(withResolvedImage);
 }
 
-export function getCharacterBySlug(slug: string): Promise<CharacterDetail> {
-  return request<CharacterDetail>(`/characters/${encodeURIComponent(slug)}`);
+export async function getCharacterBySlug(slug: string): Promise<CharacterDetail> {
+  const result = await request<CharacterDetail>(`/characters/${encodeURIComponent(slug)}`);
+  return withResolvedImage(result);
 }
