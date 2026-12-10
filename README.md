@@ -130,7 +130,12 @@ Não utilizar imagens geradas por IA como se fossem oficiais. Antes de publicar 
 
 ## Testes
 
-Backend: `cd backend` e ` .\mvnw.cmd test`. (No PowerShell, use ` .\mvnw.cmd test`.)
+Backend (Windows PowerShell):
+
+```powershell
+cd backend
+.\\mvnw.cmd test
+```
 
 Frontend: `cd frontend && npm run build` para verificar os tipos TypeScript e gerar a versão de produção.
 
