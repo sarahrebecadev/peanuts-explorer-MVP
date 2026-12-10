@@ -30,21 +30,30 @@ export interface CharacterDetail extends Character {
   sources: Array<{ title: string; url: string; type: string | null }>;
 }
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1"
-).replace(/\\/+$/, "");
+let apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
+while (apiBaseUrl.endsWith("/")) {
+  apiBaseUrl = apiBaseUrl.slice(0, -1);
+}
+const API_BASE_URL = apiBaseUrl;
 const API_ORIGIN = new URL(API_BASE_URL).origin;
 
 function resolveImageUrl(imageUrl: string | null): string | null {
   if (!imageUrl) return null;
 
   // URLs absolutas continuam sendo usadas sem alterações.
-  if (/^(https?:)?\\/\\//i.test(imageUrl) || /^(data|blob):/i.test(imageUrl)) {
+  if (
+    imageUrl.startsWith("http://") ||
+    imageUrl.startsWith("https://") ||
+    imageUrl.startsWith("//") ||
+    imageUrl.startsWith("data:") ||
+    imageUrl.startsWith("blob:")
+  ) {
     return imageUrl;
   }
 
   // Caminhos locais devem ser servidos pelo Spring Boot, não pelo Vite.
-  return `${API_ORIGIN}/${imageUrl.replace(/^\\/+/, "")}`;
+  const normalizedPath = imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`;
+  return `${API_ORIGIN}${normalizedPath}`;
 }
 
 function withResolvedImage<T extends { imageUrl: string | null }>(item: T): T {
